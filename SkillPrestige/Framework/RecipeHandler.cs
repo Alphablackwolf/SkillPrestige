@@ -19,12 +19,10 @@ public static class RecipeHandler
     public static void LoadRecipes()
     {
         Logger.LogVerbose("Recipe Handler - Loading recipe lists");
-        foreach (var craftingRecipe in Game1.player.craftingRecipes)
-            foreach (var entry in craftingRecipe)
-                CurrentPlayerCraftingRecipes.Add(entry.Key);
-        foreach (var cookingRecipe in Game1.player.cookingRecipes)
-            foreach (var entry in cookingRecipe)
-                CurrentPlayerCookingRecipes.Add(entry.Key);
+        foreach (var key in Game1.player.craftingRecipes.Keys)
+            CurrentPlayerCraftingRecipes.Add(key);
+        foreach (var key in Game1.player.cookingRecipes.Keys)
+            CurrentPlayerCookingRecipes.Add(key);
     }
 
     public static void CheckForAndHandleAddedRecipes()
@@ -71,11 +69,11 @@ public static class RecipeHandler
 
     private static IEnumerable<string> AddedCraftingRecipes()
     {
-        return Game1.player.craftingRecipes.SelectMany(x => x).Where(entry => !CurrentPlayerCraftingRecipes.Contains(entry.Key)).Select(x => x.Key);
+        return Game1.player.craftingRecipes.Keys.Where(key => !CurrentPlayerCraftingRecipes.Contains(key));
     }
 
     private static IEnumerable<string> AddedCookingRecipes()
     {
-        return Game1.player.cookingRecipes.SelectMany(x => x).Where(entry => !CurrentPlayerCookingRecipes.Contains(entry.Key)).Select(x => x.Key);
+        return Game1.player.cookingRecipes.Keys.Where(key => !CurrentPlayerCookingRecipes.Contains(key));
     }
 }
