@@ -29,7 +29,10 @@
                     "Price": 50,
                     "CanBePlacedOutdoors": true,
                     "CanBePlacedIndoors": true,
-                    "Texture": "Mods/alphablackwolf.SkillPrestige/PrestigeStatue"
+                    "Texture": "Mods/alphablackwolf.SkillPrestige/PrestigeStatue",
+                    "SpriteIndex": 0,
+                    "Fragility": 0,
+                    "IsLamp": false
                 }
             }
         }

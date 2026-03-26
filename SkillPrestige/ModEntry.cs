@@ -107,7 +107,7 @@ namespace SkillPrestige
                     _ => Vector2.Zero
                 };
                 if(Game1.currentLocation.objects.ContainsKey(tileToCheck)
-                    && Game1.currentLocation.objects[tileToCheck].name == "Prestige Statue")
+                    && Game1.currentLocation.objects[tileToCheck].ItemId == "SkillPrestige_PrestigeStatue")
                     this.OpenSelectionMenu();
             }
             bool isClick = e.Button.IsOneOf(SButton.MouseLeft, SButton.ControllerA);

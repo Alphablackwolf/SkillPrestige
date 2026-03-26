@@ -104,7 +104,7 @@ namespace SkillPrestige.Framework.Menus
             this.DrawHeader(spriteBatch);
             this.DrawPrestigePoints(spriteBatch);
             this.DrawPrestigePointBonus(spriteBatch);
-            this.PrestigeButton.Draw(spriteBatch);
+            this.PrestigeButton?.Draw(spriteBatch);
             this.DrawLevelFiveProfessionCost(spriteBatch);
             if (!this.ProfessionButtons.Any()) this.InitiateProfessionButtons();
             this.UpdateProfessionButtonAvailability();
