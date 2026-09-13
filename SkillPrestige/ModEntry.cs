@@ -2,6 +2,7 @@ using System;
 using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Linq;
+using HarmonyLib;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using SkillPrestige.Framework;
@@ -12,6 +13,7 @@ using SkillPrestige.Framework.Menus.Elements.Buttons;
 using SkillPrestige.Logging;
 using SkillPrestige.Menus;
 using SkillPrestige.Mods;
+using SkillPrestige.Patches;
 using SkillPrestige.Professions;
 using SpaceCore;
 using SpaceCore.Interface;
@@ -61,6 +63,9 @@ namespace SkillPrestige
             PerSaveOptionsDirectory = Path.Combine(ModPath, "psconfigs/");
             Config = helper.ReadConfig<ModConfig>();
 
+            var harmony = new Harmony(this.ModManifest.UniqueID);
+            SpacecorePatches.Apply(harmony);
+
             // disable mod if All Professions is installed
             if (this.Helper.ModRegistry.IsLoaded("community.AllProfessions"))
             {
@@ -98,16 +103,10 @@ namespace SkillPrestige
         {
             if (Game1.activeClickableMenu is null
                 && this.SaveIsLoaded
-                && e.Button.IsOneOf(SButton.MouseRight, SButton.ControllerA))
+                && e.Button.IsActionButton())
             {
-                var tileToCheck = e.Button switch
-                {
-                    SButton.MouseRight => Game1.currentCursorTile,
-                    SButton.ControllerA => Game1.player.GetGrabTile(),
-                    _ => Vector2.Zero
-                };
-                if(Game1.currentLocation.objects.ContainsKey(tileToCheck)
-                    && Game1.currentLocation.objects[tileToCheck].name == "Prestige Statue")
+                var tileToCheck = Game1.player.GetGrabTile();
+                if(Game1.currentLocation.objects.TryGetValue(tileToCheck, out var obj) && obj.name == "Prestige Statue")
                     this.OpenSelectionMenu();
             }
             bool isClick = e.Button.IsOneOf(SButton.MouseLeft, SButton.ControllerA);
@@ -303,7 +302,7 @@ namespace SkillPrestige
         private void LoadSprites()
         {
             Logger.LogInformation("Loading sprites...");
-            Button.DefaultButtonTexture = Game1.content.Load<Texture2D>(@"LooseSprites\DialogBoxGreen");
+            Button.DefaultButtonTexture = this.Helper.ModContent.Load<Texture2D>("assets/DialogBoxGreen");
             MinimalistProfessionButton.ProfessionButtonTexture = Game1.content.Load<Texture2D>(@"LooseSprites\boardGameBorder");
 
             string checkmarkFilePath = Path.Combine(ModPath, "assets", "checkmark.png");
@@ -433,9 +432,9 @@ namespace SkillPrestige
                 {
                     int spaceCoreLevel = (int)Game1.activeClickableMenu.GetInstanceField("currentLevel");
                     if (spaceCoreLevel % 5 != 0) return;
-                    string currentSkillName = Skills.GetSkill((string)Game1.activeClickableMenu.GetInstanceField("currentSkill")).GetName(); //overwrite name with its display name
+                    string currentSkillName = (string)Game1.activeClickableMenu.GetInstanceField("currentSkill");
 
-                    var spaceCoreSkill = Skill.AllSkills.SingleOrDefault(x => x.Type.Name == currentSkillName);
+                    var spaceCoreSkill = Skill.AllSkills.SingleOrDefault(x => x.Type.SpaceCoreSkillId == currentSkillName);
                     if (spaceCoreSkill == null)
                     {
                         Logger.LogCritical($"Unable to load skill {currentSkillName}, skipping level up menu decoration.");
